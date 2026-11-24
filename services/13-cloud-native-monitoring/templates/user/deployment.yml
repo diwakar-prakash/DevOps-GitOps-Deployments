@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-user
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: user
+    {{- include "cloud-native-monitoring.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 25%
+  
+  selector:
+    matchLabels:
+      app: user
+  
+  template:
+    metadata:
+      labels:
+        app: user
+        {{- include "cloud-native-monitoring.labels" . | nindent }}
+    
+    spec:
+      containers:
+        - name: user-service
+          image: "{{ .Values.user.image }}:{{ .Values.user.tag }}"
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: {{ .Values.user.port }}
+              protocol: TCP
+          
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-user-config
+          
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+          
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+

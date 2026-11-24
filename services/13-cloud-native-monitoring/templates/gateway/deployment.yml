@@ -57,3 +57,4 @@ spec:
               port: {{ .Values.gateway.port }}
             initialDelaySeconds: 10
             periodSeconds: 10
+
