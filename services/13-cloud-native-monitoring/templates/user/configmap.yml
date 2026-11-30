@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Values.global.namespace }}
   labels: 
     app: user
-    {{- include "cloud-native-monitoring.labels" . | nindent 4}}
+
 data:
   PORT: {{ .Values.user.port | quote }}
   APP_NAME: "user-service"

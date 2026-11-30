@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: {{ .Release.Name }}-gateway
   namespace: {{ .Values.global.namespace }}
-  labels: {{ - include "cloud-native-monitoring.labels" . | nindent 4 }}
+  labels: {{- include "cloud-native-monitoring.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:

@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Values.global.namespace }}
   labels:
     app: user
-    {{- include "cloud-native-monitoring.labels" . | nindent 4 }}
+
 spec:
   replicas: {{ .Values.replicaCount }}
 
@@ -23,7 +23,6 @@ spec:
     metadata:
       labels:
         app: user
-        {{- include "cloud-native-monitoring.labels" . | nindent }}
     
     spec:
       containers:
