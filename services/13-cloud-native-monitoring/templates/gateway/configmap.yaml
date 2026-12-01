@@ -4,9 +4,11 @@ kind: ConfigMap
 metadata: 
   name: {{ .Release.Name }}-gateway-config
   namespace: {{ .Values.global.namespace }}
-  labels: {{- include "cloud-native-monitoring.labels" . | nindent 4 }}
+  labels:
+    app: gateway
 
 data:
-  PORT: "{{ .Values.gateway.port }}"
-  USER_SERVICE_URL: "http://{{ .Release.Name }}-user:3001"
-  PRODUCT_SERVICE_URL: "http://{{ .Release.Name }}-product:3002"
+  PORT: {{ .Values.gateway.port | quote }}
+  USER_SERVICE_URL: "http://{{ .Release.Name }}-user:{{ .Values.user.port }}"
+  PRODUCT_SERVICE_URL: "http://{{ .Release.Name }}-product:{{ .Values.product.port }}"
+  

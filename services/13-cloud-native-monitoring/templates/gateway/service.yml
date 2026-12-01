@@ -3,13 +3,16 @@ kind: Service
 metadata:
   name: {{ .Release.Name }}-gateway
   namespace: {{ .Values.global.namespace }}
-  labels: {{- include "cloud-native-monitoring.labels" . | nindent 4 }}
+  labels:
+    app: gateway
 spec:
   selector:
     app: gateway
 
   ports:
-    - port: {{ .Values.gateway.port }}
+    - name: http
+      protocol: TCP
+      port: {{ .Values.gateway.port }}
       targetPort: {{ .Values.gateway.port }}
 
   type: ClusterIP

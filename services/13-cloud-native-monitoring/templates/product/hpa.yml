@@ -1,7 +1,7 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Release.Name }}-product-service
+  name: {{ .Release.Name }}-product-hpa
   namespace: {{ .Values.global.namespace }}
   labels:
     app: product
@@ -10,7 +10,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Release.Name }}-user
+    name: {{ .Release.Name }}-product
 
   minReplicas: 2
   maxReplicas: 10
