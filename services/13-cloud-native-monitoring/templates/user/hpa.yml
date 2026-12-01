@@ -1,24 +1,22 @@
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
 metadata:
-  name: {{ .Release.Name }}-user-hpa
+  name: {{ .Release.Name }}-user-monitor
   namespace: {{ .Values.global.namespace }}
-  labels: 
-    app: user
+  labels:
+    release: kube-prometheus-stack
 
 spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: {{ .Release.Name }}-user
+  selector: 
+    matchLabels:
+      app: user
 
-  minReplicas: 2
-  maxReplicas: 10
+  namespaceSelector:
+    matchNames:
+      - {{ .Values.global.namespace | quote }}
+  
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
 
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70

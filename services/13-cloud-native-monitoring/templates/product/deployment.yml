@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: product-service
-          image: "{{ .{Values.product.image}}:{{ .Values.product.tag }}"
+          image: "{{ .Values.product.image}}:{{ .Values.product.tag }}"
           imagePullPolicy: Always
 
           ports:
@@ -41,12 +41,12 @@ spec:
 
           resources:
             requests:
-              cpu: {{ .Values.product.requests.cpu }}
-              memory: {{ .Values.product.requests.memory }}
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
 
             limits:
-              cpu: {{ .Values.product.limits.cpu }} 
-              memory: {{ .Values.product.limits.memory }}
+              cpu: {{ .Values.resources.limits.cpu }} 
+              memory: {{ .Values.resources.limits.memory }}
 
           startupProbe:
             httpGet:
