@@ -1,41 +1,69 @@
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
 metadata:
-  name: {{ .Release.Name }}-prometheus-role
+  name: {{ .Release.Name }}-alerts
+  namespace: {{ .Values.global.namespace }}
+  labels: 
+    release: kube-prometheus-stack
+    app: monitoring
 
-rules:
-  - apiGroups: [""]
-    resources:
-      - nodes
-      - nodes/metrics
-      - services
-      - endpoints
-      - pods
-      - namespaces
-    verbs:
-      - get
-      - list
-      - watch
+spec:
+  groups:
+    - name: application-alerts
+      rules:
+        
+        # Alert when the application monitoring target is down
+        - alert: ApplicationTargetDown
+          expr: up{namespace='cloud-native'} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Application monitoring target is down"
+            description: "A monitroing target in the cloud-native namespace has been down for more than 2 minutes."
 
-  - apiGroups: ["discovery.k8s.io"]
-    resources:
-      - endpointslices
-    verbs: 
-      - get 
-      - list
-      - watch
+        # Alert when HTTP request latency becomes high
+        - alert: HighHttpLatency
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(http_request_duration_seconds_bucket{
+                  namespace="cloud-native"
+                }[5m])
+              )
+            ) > 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High HTTP request latency"
+            description: "95th percentile HTTP request latency has exceeded 1 second for 5 minutes"
 
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  name: {{ .Release.Name }}-prometheus-role-binding
+        # Alert when application CPU usage becomes high
+        - alert: HighContainerCpuUsage
+          expr: |
+            (
+              sum by (pod, container) (
+                rate(container_cpu_usage_seconds_total{
+                  namespace="cloud-native",
+                  container!="",
+                  container!="POD"
+                }[5m])
+              )
+              /
+              sum by (pod, container) (
+                kube_pod_container_resource_requests{
+                  namespace="cloud-native",
+                  resource="cpu",
+                  unit="core"
+                }
+              )
+            ) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High container CPU usage"
+            description: "A container is using more that 80% of its requested CPU for 5 minutes."
 
-subject:
-  - kind: ServiceAccount
-    name: prometheus
-    namespace: {{ .Values.global.namespace }}
-
-roleRef:
-  kind: ClusterRole
-  name: {{ .Release.Name }}-prometheus-role
-  apiGroups: rbac.authorization.k8s.io
