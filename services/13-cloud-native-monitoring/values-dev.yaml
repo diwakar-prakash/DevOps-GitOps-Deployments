@@ -1,0 +1,35 @@
+global:
+  namespace: cloud-native-dev
+
+replicaCount: 1
+
+gateway:
+  image: diwakar5041/api-gateway
+  tag: dev
+  port: 8080
+
+user:
+  image: diwakar5041/user-service
+  tag: dev
+  port: 3001
+
+product: 
+  image: diwakar5041/product-service
+  tag: dev
+  port: 3002
+
+resources: 
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+ingress:
+  enabled: false
+  className: nginx
+
+monitoring:
+  enabled: true
